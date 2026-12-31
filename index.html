@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Nyårsquizet</title>
+<meta name="description" content="Nyårsquiz för upp till 12 spelare med storbild och mobiler.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+/* Vinröd natt, ölgult, isrosa. En palett i båda temana. */
+:root{--bg:#6d0f35;--deep:#3d0620;--beer:#ffc531;--ice:#ffdfe6;--ink:#2a0416;--a:#ff8064;--b:#ffc531;--c:#86dcff;--d:#fff3e4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--bg);color:#fff;font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:12px 20px;font-weight:800;cursor:pointer;background:var(--beer);color:var(--ink);touch-action:manipulation}
+button.alt{background:var(--deep);color:#fff}
+button.link{background:none;color:var(--ice);text-decoration:underline;font-weight:700;padding:8px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+input{min-height:48px;background:var(--deep);border:2px solid #a8436a;border-radius:12px;padding:8px 14px;width:100%}
+input::placeholder{color:#d79ab0}
+#app{min-height:100%;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+/* Start */
+.home{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-height:620px}
+.home .scene{position:absolute;inset:0;width:100%;height:100%}
+.home .in{position:relative;padding:28px 20px;text-align:center}
+.home h1{font-size:clamp(32px,8.6vw,76px)}
+.home .in p{margin:10px auto 0;max-width:34ch;color:var(--ice);font-weight:700}
+.home .go{display:grid;gap:12px;width:min(420px,100%);margin:auto}
+.home .go button{font-size:20px;min-height:60px}
+.home button.alt{background:#fff3e4;color:var(--ink)}
+/* Gemensamt */
+.wrap{width:min(1240px,100%);margin:0 auto;padding:20px max(16px,3vw) 28px;flex:1;display:flex;flex-direction:column;gap:18px}
+.phone{width:min(520px,100%)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 14px}
+.tag{background:var(--deep);border-radius:99px;padding:6px 14px}
+.bar{height:14px;border-radius:9px;background:var(--deep);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--beer);transform-origin:left}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+.big{font-size:clamp(64px,20vw,120px)}
+.q{font-size:clamp(23px,6vw,30px);text-align:center}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:66px;border-radius:16px;padding:10px 16px;font-size:19px;font-weight:800;color:var(--ink);line-height:1.2}
+.opt b{font:400 24px "Bowlby One",Impact,sans-serif;width:30px;flex:none}
+.o0{background:var(--a)}.o1{background:var(--b)}.o2{background:var(--c)}.o3{background:var(--d)}
+.opt.dim{opacity:.28}.opt.sel{outline:5px solid #fff;outline-offset:2px}
+.opt:disabled:not(.dim){opacity:1}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.nums button{font:400 28px "Bowlby One",Impact,sans-serif;padding:0;min-height:72px}
+.stake{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stake button{background:var(--deep);color:#fff;padding:10px;line-height:1.25}
+.stake button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.code{font:400 40px "Bowlby One",Impact,sans-serif;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.msg{margin-top:9px;min-height:1.5em;font-weight:700;color:var(--ice)}
+.glass{height:min(46vh,380px);width:auto;max-width:100%;display:block;margin:0 auto}
+.pour{min-height:92px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:100%}
+.pour:active{background:#fff}
+/* Storbild */
+.host .q{font-size:clamp(30px,4.6vw,66px)}
+.host .opts{grid-template-columns:1fr 1fr}
+.host .opt{font-size:clamp(20px,2.5vw,36px);min-height:clamp(80px,13vh,140px)}
+.host .opt b{font-size:clamp(26px,3vw,44px);width:1.3em}
+.host .fact{font-size:clamp(19px,2vw,28px);text-align:center;min-height:2.9em;color:var(--ice);font-weight:700}
+.board{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.rows li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;background:var(--deep);border-radius:12px;padding:3px 16px 3px 10px;overflow:hidden}
+.rows i{position:absolute;inset:0 auto 0 0;background:#97244f}
+.rows li>*:not(i){position:relative}
+.rows .n{font:400 19px "Bowlby One",Impact,sans-serif;color:var(--beer);text-align:center}
+.rows input{background:none;border-color:transparent;font-weight:800;font-size:18px;min-height:44px;padding:4px 8px}
+.rows input:focus-visible{outline-offset:-4px;outline-width:3px}
+.rows .s{font:400 21px "Bowlby One",Impact,sans-serif}
+.side{display:grid;gap:18px}
+.side h2{font-size:24px;margin-bottom:8px}
+.rows small{font:700 14px Figtree,system-ui,sans-serif;color:var(--ice);margin-right:6px}
+@media(min-width:761px){.rows{gap:5px}.rows input{min-height:38px}}
+#qr{background:#fff;border-radius:14px;padding:12px;width:190px;height:190px;color:#000}
+.join{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(20px,4vw,70px)}
+.join #qr{width:clamp(190px,40vh,420px);height:clamp(190px,40vh,420px);padding:18px}
+#qr svg{display:block;width:100%;height:100%}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:12px;width:min(900px,100%)}
+.pod div{flex:1;background:var(--beer);color:var(--ink);border-radius:16px 16px 0 0;padding:16px 8px;font-weight:800;font-size:clamp(16px,2.4vw,30px);overflow-wrap:anywhere}
+.pod .num{font-size:clamp(34px,6vw,72px)}
+.pod div:nth-child(1){min-height:190px;background:var(--c)}.pod div:nth-child(2){min-height:270px}.pod div:nth-child(3){min-height:140px;background:var(--a)}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.board .side{order:-1}}
+</style>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const LINK=location.href.split('#')[0]; // QR-koden pekar alltid på sidans egen adress
+const PLAYERS=12;
+// Frågor: första alternativet är rätt, ordningen blandas likadant på alla skärmar.
+// q = snabbfrågor [fråga,[rätt,fel,fel,fel],fakta], m = miljonfrågan
+const ROUNDS=[
+ {name:'Året 2026',q:[
+  ['Vilket land vann Eurovision 2026?',['Bulgarien','Rumänien','Australien','Finland'],'Dara vann med ”Bangaranga” i Wien.'],
+  ['Vilken låt vann Melodifestivalen 2026?',['My System','Half of Me','Viva L’Amor','Hollow'],'Felicia vann med 161 poäng.'],
+  ['Vilka vann fotbolls-VM 2026?',['Spanien','Argentina','England','Frankrike'],'Spanien slog Argentina med 1–0 efter förlängning.'],
+  ['Vilka slog ut Sverige ur fotbolls-VM?',['Frankrike','Nederländerna','Japan','Marocko'],'Det blev 0–3 i sextondelsfinalen.'],
+  ['Hur många guld tog Sverige i vinter-OS 2026?',['8','5','11','13'],'8 guld, 6 silver och 4 brons, totalt 18 medaljer.'],
+  ['Vad betyder nyordet ”larpa”?',['Framställa sig som något man inte är','Lyssna på någon annans samtal i smyg','Sova bort en hel dag framför skärmen','Köpa saker som man aldrig använder'],'Ordet finns med på nyordslistan 2026.'],
+  ['Vad betyder nyordet ”skavmaxa”?',['Medvetet söka det som är obekvämt','Gå in ett par nya skor på en dag','Skrapa så många trisslotter som möjligt','Klaga på allt tills man får rätt'],'Också ett ord från nyordslistan 2026.']],
+  m:['På vilken plats slutade Sverige i Eurovisionfinalen 2026?',['20','9','14','24'],'Den sämsta svenska finalplaceringen sedan Malena Ernmans 21:a plats 2009.']},
+ {name:'Nyår',q:[
+  ['Vem skrev originalet till dikten ”Nyårsklockan”?',['Alfred Tennyson','William Shakespeare','Gustaf Fröding','Oscar Wilde'],'Den läses varje nyårsafton på Skansen.'],
+  ['Hur många vindruvor äter man i Spanien vid tolvslaget?',['12','7','24','10'],'En druva för varje klockslag.'],
+  ['Vad heter grevinnan i ”Grevinnan och betjänten”?',['Miss Sophie','Miss Marple','Lady Mary','Miss Abigail'],'Betjänten heter James, och tigern ligger kvar.'],
+  ['Vilket av länderna går in i det nya året först?',['Kiribati','Nya Zeeland','Japan','Fiji'],'Linjeöarna i Kiribati ligger 14 timmar före UTC.'],
+  ['Vilket djurs år börjar i Kina i februari 2027?',['Getens','Hästens','Drakens','Tigerns'],'2026 var hästens år. Geten kallas också fåret.']],
+  m:['Vad kallas det skotska nyårsfirandet?',['Hogmanay','Samhain','Ceilidh','Burns Night'],'Hogmanay firas med fackeltåg och ”Auld Lang Syne”.']},
+ {name:'Norrland',q:[
+  ['Vilken är Sveriges djupaste sjö?',['Hornavan','Vättern','Siljan','Storsjön'],'Hornavan i Lappland är ungefär 210 meter djup.'],
+  ['Vilken stad flyttas på grund av gruvan?',['Kiruna','Gällivare','Boden','Skellefteå'],'Kiruna kyrka rullade till sin nya plats i augusti 2025.'],
+  ['Vilket landskap ligger inte i Norrland?',['Dalarna','Härjedalen','Medelpad','Gästrikland'],'Dalarna hör till Svealand.'],
+  ['Vilken stad kallas Björkarnas stad?',['Umeå','Luleå','Sundsvall','Piteå'],'Björkarna planterades efter stadsbranden 1888.'],
+  ['Ungefär hur stor del av Sveriges yta är Norrland?',['60 %','35 %','45 %','80 %'],'Men bara drygt en tiondel av befolkningen bor där.']],
+  m:['Vilket är det största snödjup som har uppmätts i Sverige?',['327 cm','187 cm','254 cm','492 cm'],'Rekordet är från Kopparåsen i Lappland 1926.']},
+ {name:'Fest och blandat',q:[
+  ['Vilket ämne ger grön färg i fyrverkerier?',['Barium','Strontium','Natrium','Kalcium'],'Strontium ger rött och natrium ger gult.'],
+  ['Hur mycket rymmer en magnumflaska?',['1,5 liter','1 liter','2 liter','3 liter'],'Lika mycket som två vanliga flaskor.'],
+  ['Vad heter Lisebergs stora berg-och-dalbana i trä?',['Balder','Helix','Valkyria','Loke'],'Balder öppnade 2003.'],
+  ['Vilket år vann ABBA Eurovision?',['1974','1972','1976','1979'],'”Waterloo” vann i Brighton.'],
+  ['Vilken stad ligger i vinområdet Champagne?',['Reims','Bordeaux','Lyon','Dijon'],'Reims och Épernay är områdets centrum.']],
+  m:['Vad heter en champagneflaska på 15 liter?',['Nebukadnessar','Jeroboam','Metusalem','Baltasar'],'Den motsvarar 20 vanliga flaskor.']}];
+const MINIS=[
+ {name:'Klassikern',how:'Håll in knappen och släpp vid strecket. Du får fylla på, men inte hälla ut.',goals:[.72],time:9,rate:.17},
+ {name:'Skumkaoset',how:'Ölet skummar! Bara ölet räknas, och skummet sjunker undan till lite mer öl.',goals:[.66],time:11,rate:.17,foam:1},
+ {name:'Mörkläggning',how:'Glaset blir svart när du har börjat hälla. Känn efter när du är framme.',goals:[.78],time:9,rate:.18,blind:.3},
+ {name:'Stafetten',how:'Fem glas med olika streck. När du släpper knappen kommer nästa glas.',goals:[.45,.8,.3,.62,.88],time:20,rate:.42}];
+const PRACTICE={name:'Övning',goals:[.6],time:9,rate:.17};
+const QT={read:4,ans:15,show:5},MT={read:4,ans:30,show:8},GT={read:10,show:7};
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Math.round(n).toLocaleString('sv-SE');
+const now=()=>Date.now()/1000;
+const KEY='nyarsquiz2',PAUSE=90,LEAD=90,VER='Version 9';
+// Storbild och spelare sparas var för sig, så att båda kan vara öppna i samma webbläsare.
+let S;
+function setRole(role){
+ S={role,p:0,game:null,live:null,fifty:null,names:{},scores:{},got:{},done:false};
+ try{if(role)Object.assign(S,JSON.parse(localStorage.getItem(KEY+role)||'null')||{names:JSON.parse(localStorage.getItem('nyarsquiz1'+role)||localStorage.getItem('nyarsquiz1')||'{}').names||{}},{role});
+  sessionStorage.setItem(KEY,role||'-')}catch(e){}
+}
+const save=()=>{try{if(S.role)localStorage.setItem(KEY+S.role,JSON.stringify(S))}catch(e){}};
+{let role='';try{const t=sessionStorage.getItem(KEY);role=t?t.replace('-',''):''}catch(e){}
+ setRole(role)}
+const toHost=()=>{setRole('h');sound();awake();show(S.live?'hostgame':'board')};
+
+/* ---- Koder ---- */
+// Rumskod: starttid i tiotal sekunder (tre siffror) och en kontrollsiffra som fångar felskrivningar.
+const roomCode=start=>{const a=String(Math.round(start/10)%1000).padStart(3,'0');return a+(3*a[0]+7*a[1]+9*a[2]+4)%10};
+function readRoom(code){
+ if(!/^\d{4}$/.test(code))return{err:'Koden har fyra siffror.'};
+ const n=now()/10;let s=Math.floor(n/1000)*1000+ +code.slice(0,3);
+ if(s-n>500)s-=1000;if(n-s>500)s+=1000;
+ const start=s*10,el=now()-start;
+ if(roomCode(start)!==code)return{err:'Den koden finns inte. Kontrollera siffrorna. Stämmer de, ladda om både storbilden och mobilen så att båda har samma version.'};
+ if(el>LENGTH)return{err:'Spelet med den koden är slut. Starta spelet på storbilden för att få en ny kod.'};
+ if(el<-300)return{err:'Klockan på mobilen går fel. Ställ in automatisk tid och försök igen.'};
+ return{start};
+}
+const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const chk=v=>(Math.imul(v+77,2654435761)>>>21)&511;
+function scoreCode(p,score){
+ const v=(p-1)*4096+Math.min(4095,Math.round(score/10)),c=chk(v);
+ let x=((v^(c*127))&65535)*512+c,o='';
+ for(let i=0;i<5;i++){o=ABC[x%32]+o;x=Math.floor(x/32)}
+ return o;
+}
+function readScore(t){
+ t=t.toUpperCase().replace(/[^A-Z0-9]/g,'');if(t.length!==5)return null;
+ let x=0;for(const ch of t){const i=ABC.indexOf(ch);if(i<0)return null;x=x*32+i}
+ const c=x%512,v=(Math.floor(x/512)^(c*127))&65535;
+ if(chk(v)!==c)return null;
+ const p=(v>>12)+1;return p>PLAYERS?null:{p,score:(v&4095)*10};
+}
+
+/* ---- Tidslinje: samma på alla skärmar ---- */
+// k: i = delens titel, q = snabbfråga, m = miljonfråga, g = Norrlandsdjup, s = ställning
+const SEGS=ROUNDS.flatMap((R,d)=>{const q=R.q.map((_,i)=>({k:'q',d,i,...QT}));
+ return[{k:'i',d,read:0,ans:6,show:0},...q.slice(0,3),{k:'m',d,i:7,...MT},...q.slice(3),{k:'g',d,read:GT.read,ans:MINIS[d].time,show:GT.show},
+  ...(d<ROUNDS.length-1?[{k:'s',d,read:0,ans:PAUSE,show:0}]:[])]});
+const LENGTH=SEGS.reduce((a,s)=>a+s.read+s.ans+s.show,0);
+function where(L){
+ let t=now()-L.start;if(t<0)return{ph:'wait',left:-t};
+ const all=SEGS;
+ for(let n=0;n<all.length;n++){const s=all[n];
+  for(const ph of['read','ans','show']){if(t<s[ph])return{ph,s,n,total:all.length,t,left:s[ph]-t,dur:s[ph]};t-=s[ph]}}
+ return{ph:'end'};
+}
+function quest(r,i){
+ const [text,o,fact]=i===7?ROUNDS[r].m:ROUNDS[r].q[i],pos=[2,0,3,1,1,3,0,2][(r*3+i)%8],w=o.slice(1);
+ const opts=[...w.slice(0,pos),o[0],...w.slice(pos)];
+ return{text,opts,right:pos,fact};
+}
+
+/* ---- Bilder ---- */
+let gid=0;
+function glass(L,F,goal,cover){const id='g'+(++gid),y=278-L*250;
+ return `<svg class="glass" viewBox="0 0 230 300" role="img" aria-label="Ölglas"><defs><clipPath id="${id}"><path d="M34 20H176L160 270Q159 280 149 280H61Q51 280 50 270Z"/></clipPath><linearGradient id="${id}b" x1="0" x2="1"><stop offset="0" stop-color="#ffd75a"/><stop offset="1" stop-color="#f09a12"/></linearGradient></defs>
+ <path d="M28 14H182L166 274Q165 288 151 288H59Q45 288 44 274Z" fill="#fff" opacity=".22"/>
+ <g clip-path="url(#${id})"><rect width="230" height="300" fill="#3d0620" opacity=".55"/>
+ <rect data-beer x="0" y="${y}" width="230" height="300" fill="url(#${id}b)"/>
+ <g fill="#fff3c4" opacity=".75" data-bub>${[[70,250,4],[96,222,3],[128,246,5],[142,205,3],[84,185,4],[116,170,3],[100,262,3],[136,150,4],[78,140,3]].map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" ${b[1]<y+8?'opacity="0"':''}/>`).join('')}</g>
+ <rect data-foam x="0" y="${y-F*250}" width="230" height="${F*250}" fill="#fff8ea"/>
+ <path d="M140 20H176L160 280H130Z" fill="#8a2d00" opacity=".13"/>
+ <rect data-cover width="230" height="300" fill="#1d020f" opacity="${cover?1:0}"/></g>
+ <path d="M50 36L60 240" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+ ${goal?`<g data-goal transform="translate(0 ${278-goal*250})"><path d="M24 0H186" stroke="#fff" stroke-width="4" stroke-dasharray="9 6"/><path d="M188 0l18-11v22z" fill="#fff"/></g>`:''}</svg>`}
+function setGlass(el,L,F,cover){
+ const y=278-L*250,b=el.querySelector('[data-beer]'),f=el.querySelector('[data-foam]');
+ b.setAttribute('y',y);f.setAttribute('y',y-F*250);f.setAttribute('height',F*250);
+ el.querySelector('[data-cover]').setAttribute('opacity',cover?1:0);
+ for(const c of el.querySelectorAll('[data-bub] circle'))c.setAttribute('opacity',+c.getAttribute('cy')<y+8?0:1);
+}
+const burst=(x,y,r,c,n=14)=>`<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="${c}">${Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,k=i%2?r:r*.72,p=(q)=>(Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1);return`<path d="M${p(k*.35)}L${p(k*.8)}"/><circle r="4" cx="${(Math.cos(a)*k).toFixed(1)}" cy="${(Math.sin(a)*k).toFixed(1)}"/>`}).join('')}</g>`;
+const scene=()=>{const W=innerWidth>innerHeight,w=W?1600:800,tree=(x,y)=>`<path d="M${x} ${y}l34 122h-68z" fill="#3d0620"/>`;
+ return `<svg class="scene" viewBox="0 0 ${w} 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" y2="1" x2="0"><stop stop-color="#6d0f35"/><stop offset="1" stop-color="#e8566f"/></linearGradient></defs><rect width="${w}" height="900" fill="url(#sky)"/>
+ ${W?burst(230,290,125,'#ffc531',18)+burst(1370,270,140,'#86dcff',20)+burst(1140,500,70,'#fff3e4',12)+burst(480,500,66,'#ff8064',12):burst(215,330,95,'#ffc531',18)+burst(610,300,120,'#86dcff',20)+burst(560,470,55,'#fff3e4',12)+burst(262,505,46,'#ff8064',12)}
+ <g ${W?'transform="translate(0 225) scale(2 .75)"':''}><path d="M0 660Q90 560 170 610T330 540Q400 500 470 560T640 520Q730 500 800 600V900H0Z" fill="#a32250"/>
+ <path d="M0 740Q160 650 330 715T640 690T800 720V900H0Z" fill="#6d0f35"/></g>
+ ${(W?[60,130,215,330,450,1130,1260,1370,1450,1545]:[40,95,150,250,560,640,700,765]).map((x,i)=>tree(x,(W?690:648)+i%3*14)).join('')}
+ <g ${W?'transform="translate(0 225) scale(2 .75)"':''}><path d="M0 780Q200 735 400 765T800 760V900H0Z" fill="#3d0620"/></g></svg>`};
+
+/* ---- Ljud (storbilden) ---- */
+let ac;const beep=(f,d=.12,v=.12)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)};
+const sound=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};
+let lock;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
+
+/* ---- Poäng ---- */
+const total=()=>S.game?Math.max(0,Object.values(S.game.pts).reduce((a,b)=>a+b,0)):0;
+const cur=()=>S.game;
+const glassPts=(L,goal)=>{const e=Math.abs(L-goal);return e>.2?0:Math.round((1000*Math.pow(1-e/.2,1.5)+(e<=.012?200:0))/10)*10};
+function settle(n,s){ // räkna ut poängen när svarstiden är slut
+ const R=cur();if(R.pts[n]!=null)return;
+ const a=R.ans[n];
+ if(s.k==='i'||s.k==='s')return;
+ if(s.k==='g'){R.pts[n]=G?G.finish():(a?.pts||0)}
+ else{const ok=a&&a.c===quest(s.d,s.i).right;
+  R.pts[n]=s.k==='q'?(ok?a.v:0):!a?0:a.all?(ok?1600:-800):(ok?800:0)}
+ save();
+}
+
+/* ---- Hällspelet ---- */
+let G=null;
+function pourGame(cfg,box,onDone){
+ let i=0,L=0,F=0,hold=false,over=false,ended=false,last=performance.now(),res=[],raf;
+ box.innerHTML=glass(0,0,cfg.goals[0])+`<p class="msg" aria-live="polite"></p><button class="pour" id="pour">Håll in för att hälla</button>`;
+ let el=box.querySelector('svg');const btn=box.querySelector('button'),msg=box.querySelector('.msg');
+ const tell=()=>{msg.textContent=cfg.goals.length>1&&!ended?`Glas ${Math.min(i+1,cfg.goals.length)} av ${cfg.goals.length}`:''};tell();
+ const bank=()=>{res.push(over?0:glassPts(L,cfg.goals[i]))};
+ const next=()=>{bank();i++;if(i>=cfg.goals.length){btn.disabled=true;hold=false;msg.textContent='Klar! Alla glas är fyllda.';return}
+  L=F=0;over=false;const t=document.createElement('div');t.innerHTML=glass(0,0,cfg.goals[i]);el.replaceWith(el=t.firstChild);tell()};
+ const down=e=>{e.preventDefault();if(btn.disabled||over)return;hold=true;try{btn.setPointerCapture(e.pointerId)}catch(x){}};
+ const up=()=>{if(!hold)return;hold=false;if(cfg.goals.length>1&&L>.04)next()};
+ btn.addEventListener('pointerdown',down);for(const x of['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(x,up);
+ btn.addEventListener('contextmenu',e=>e.preventDefault());
+ btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat&&!btn.disabled&&!over)hold=true}});
+ btn.addEventListener('keyup',up);btn.addEventListener('blur',up);
+ const step=t=>{if(ended)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(hold){const d=cfg.rate*dt;if(cfg.foam){L+=d*.6;F+=d*1.1}else{L+=d;F=Math.min(.06,F+d*.3)}}
+  if(cfg.foam&&F>.02){const d=Math.min(F-.02,.09*dt);F-=d;L+=d*.22}
+  if(!over&&L+(cfg.foam?F:0)>1.03){over=true;hold=false;msg.textContent='Det rann över! Glaset ger 0 poäng.';if(cfg.goals.length>1)setTimeout(()=>{if(!ended&&over)next()},700);else btn.disabled=true}
+  setGlass(el,L,F,cfg.blind&&L>cfg.blind);raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);
+ return{finish(){if(ended)return this.pts;ended=true;hold=false;cancelAnimationFrame(raf);btn.disabled=true;
+  if(cfg.foam&&F>.02)L+=(F-.02)*.22;
+  if(i<cfg.goals.length&&(L>.04||over))bank();
+  const single=cfg.goals.length===1;
+  this.diff=single?Math.round((L-cfg.goals[0])*100):null;this.over=over;this.L=L;this.goal=cfg.goals[0];
+  return this.pts=Math.round(res.reduce((a,b)=>a+b,0)/cfg.goals.length/10)*10}};
+}
+const pourText=g=>g.diff==null?'Snittet av dina fem glas':g.over?'Det rann över':Math.abs(g.diff)<=1?'Mitt på strecket!':`${Math.abs(g.diff)} % ${g.diff>0?'för mycket':'för lite'}`;
+
+/* ---- Vyer: mobil ---- */
+let key='',view='',tick=()=>{};
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+const setBar=w=>{const b=document.getElementById('tb');if(b)b.style.transform=`scaleX(${Math.max(0,w.left/w.dur)})`;const n=document.getElementById('tn');if(n)n.textContent=Math.ceil(w.left)};
+const show=v=>{view=v;key='';G=null;loop(true)};
+
+function home(){
+ app.innerHTML=`<section class="home">${scene()}<div class="in"><h1>Nyårsquizet</h1><p>Snabba frågor, miljonfrågor och Norrlandsdjup till strecket</p></div>
+ <div style="position:relative">${glass(.74,.1,0)}</div>
+ <div class="in"><div class="go"><button id="play">Spela på mobilen</button><button id="host" class="alt">Visa som storbild</button></div></div></section>`;
+ on('play',()=>{setRole('p');show(S.live?'game':S.p?'lobby':'pick')});
+ on('host',toHost);
+}
+// Rumskoden kan komma med i länken från QR-koden: #r1234
+const hashCode=()=>(/^#r(\d{4})$/.exec(location.hash)||[])[1]||'';
+function join(code){
+  const L=readRoom(code);if(L.err)return false;
+  if(!S.game||S.game.start!==L.start){S.game={start:L.start,ans:{},pts:{}};S.fifty=null}
+  S.live=L;save();awake();show('game');return true;
+}
+function drawQR(link){
+ const e=document.getElementById('qr');if(!e)return;
+ if(!window.qrcode){e.remove();return}
+ const q=qrcode(0,'M');q.addData(link);q.make();e.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+}
+function pick(){
+ app.innerHTML=`<div class="wrap phone"><h1>Vilket nummer har du?</h1><p>Ta numret som står vid ditt namn på storbilden. Alla ska ha olika.</p>
+ <div class="nums">${Array.from({length:PLAYERS},(_,i)=>`<button class="o${i%4}" data-n="${i+1}">${i+1}</button>`).join('')}</div><button class="link" id="back">Tillbaka</button></div>`;
+ app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.p=+b.dataset.n;S.game=null;S.fifty=null;save();if(!join(hashCode()))show('lobby')});
+ on('back',()=>{save();setRole('');show('home')});
+}
+function lobby(){
+ const played=!!S.game;
+ app.innerHTML=`<div class="wrap phone"><div class="top"><span class="tag">Spelare ${S.p}</span><span>${fmt(total())} poäng</span></div>
+ ${played?`<div class="mid" style="flex:none"><p>Din poängkod. Läs upp den för den som sköter storbilden.</p><div class="num big" style="letter-spacing:.06em;color:var(--beer);font-size:clamp(48px,15vw,72px)">${scoreCode(S.p,total())}</div></div>`:''}
+ <div><h2>${played?'Nytt spel':'Skriv in rumskoden'}</h2><p>Fyra siffror från storbilden. Spelet startar samtidigt för alla.</p></div>
+ <input id="code" class="code" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="Rumskod"><p class="msg" id="err" aria-live="polite"></p>
+ <button class="alt" id="prac">Öva på att hälla</button><div><h2 style="margin-top:14px">Ska du visa koden?</h2><p>Rumskoden och QR-koden visas på storbilden. Gör datorn eller tv:n till storbild och starta spelet.</p></div><button id="tohost">Visa som storbild</button><button class="link" id="hm">Till huvudmenyn</button><button class="link" id="sw">Byt nummer och nollställ mina poäng</button><p style="text-align:center;font-size:14px">${VER}</p></div>`;
+ const inp=document.getElementById('code'),err=document.getElementById('err');
+ inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');err.textContent='';if(inp.value.length<4)return;
+  const v=inp.value;if(!join(v))err.textContent=readRoom(v).err};
+ on('prac',()=>show('practice'));on('tohost',toHost);on('hm',()=>{save();setRole('');show('home')});
+ let sure=false;on('sw',()=>{if(!sure){sure=true;document.getElementById('sw').textContent='Tryck igen för att nollställa';return}S.p=0;S.game=null;S.live=null;save();show('pick')});
+}
+function practice(){
+ app.innerHTML=`<div class="wrap phone"><div class="top"><span>Övning</span><button class="link" id="back">Klar</button></div><p>Håll in knappen och släpp vid strecket. Övningen ger inga poäng.</p><div id="box"></div><button id="chk" class="alt">Visa resultat</button></div>`;
+ let g=pourGame(PRACTICE,document.getElementById('box'));
+ on('back',()=>show('lobby'));
+ on('chk',()=>{const b=document.getElementById('chk');if(b.dataset.d){show('practice');return}b.dataset.d=1;const p=g.finish();document.querySelector('#box .msg').textContent=`${pourText(g)}. Det hade gett ${p} poäng.`;b.textContent='Försök igen'});
+}
+function phoneGame(){
+ const w=where(S.live);
+ if(w.ph==='end'){SEGS.forEach((s,n)=>settle(n,s));S.live=null;save();show('lobby');return}
+ if(w.ph==='show'||w.n>0)SEGS.forEach((s,n)=>{if(n<w.n||(n===w.n&&w.ph==='show'))settle(n,s)});
+ const k=w.ph+w.n;
+ if(k!==key){key=k;phoneDraw(w)}
+ setBar(w);
+}
+function phoneDraw(w){
+ const R=cur();
+ const head=x=>`<div class="top"><span class="tag">Spelare ${S.p}</span><span id="tot">${fmt(total())} poäng</span></div>${x?'':`<div class="bar"><i id="tb"></i></div>`}`;
+ const out=h=>{app.innerHTML=`<div class="wrap phone">${h}</div>`};
+ if(w.ph==='wait'){out(head(1)+`<div class="mid"><h2>Spelet börjar strax</h2><div class="num big" id="tn"></div><p>Nu är du med. Håll skärmen tänd.</p></div><p style="text-align:center">Har storbilden fått en ny kod? Skriv in den här.</p><input id="code2" class="code" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-label="Ny rumskod"><p class="msg" id="err2" aria-live="polite"></p><button class="link" id="leave">Lämna spelet</button>`);
+  const c2=document.getElementById('code2');c2.oninput=()=>{c2.value=c2.value.replace(/\D/g,'');if(c2.value.length===4){const v=c2.value;if(!join(v))document.getElementById('err2').textContent=readRoom(v).err}};
+  on('leave',()=>{S.game=null;S.live=null;save();show('lobby')});return}
+ const s=w.s,n=w.n,r=s.d;
+ if(s.k==='i')return out(head()+`<div class="mid"><p>Del ${r+1} av ${ROUNDS.length}</p><h1>${ROUNDS[r].name}</h1></div>`);
+ if(s.k==='s')return out(head()+`<div class="mid"><p>Din poängkod. Läs upp den för den som sköter storbilden.</p><div class="num big" style="letter-spacing:.06em;color:var(--beer);font-size:clamp(48px,15vw,72px)">${scoreCode(S.p,total())}</div><h2>${fmt(total())} poäng</h2><p>Nästa del börjar om <span id="tn"></span> sekunder. Du behöver inte göra något.</p></div>`);
+ if(s.k==='g'){const g=MINIS[r];
+  if(w.ph==='read'){G=null;return out(head()+`<div class="mid"><p>Norrlandsdjup</p><h1>${g.name}</h1><p>${g.how}</p></div>`)}
+  if(w.ph==='ans'){out(head()+`<div id="box"></div>`);G=pourGame(g,document.getElementById('box'));return}
+  const p=R.pts[n];return out(head()+`<div class="mid">${G&&G.diff!=null?glass(Math.min(1,G.L),.04,G.goal):''}<h2>${G?pourText(G):'Tiden är ute'}</h2><div class="num big">+${p}</div></div>`)}
+ const q=quest(r,s.i),mil=s.k==='m';
+ if(w.ph==='read')return out(head()+`<div class="mid"><p>${mil?'Miljonfrågan':'Snabbfråga'}</p><h2 class="q">${q.text}</h2></div>`);
+ if(w.ph==='show'){const p=R.pts[n],a=R.ans[n];
+  return out(head()+`<div class="mid"><h1>${p>0?'Rätt!':a?'Fel':'Inget svar'}</h1><div class="num big">${p>0?'+':p<0?'−':''}${Math.abs(p)}</div><p>Rätt svar: <b>${q.opts[q.right]}</b></p></div>`)}
+ const gone=S.fifty&&S.fifty.n===n?S.fifty.gone:[];
+ const opts=()=>{const a=R.ans[n];return q.opts.map((o,i)=>`<button class="opt o${i} ${a&&a.c===i?'sel':''} ${gone.includes(i)||(a&&(a.lock||!mil)&&a.c!==i)?'dim':''}" data-c="${i}" ${gone.includes(i)||(a&&(a.lock||!mil))?'disabled':''}><b>${'ABCD'[i]}</b>${o}</button>`).join('')};
+ const a=R.ans[n];
+ out(head()+`<h2 class="q">${q.text}</h2><div class="opts">${opts()}</div>`+(mil?`<div class="stake"><button data-s="0" aria-pressed="${!(R.all)}" ${a?.lock?'disabled':''}>Spela säkert<br>+800 / 0</button><button data-s="1" aria-pressed="${!!R.all}" ${a?.lock?'disabled':''}>Satsa allt<br>+1600 / −800</button></div>
+  <button id="lk" ${!a||a.lock?'disabled':''}>${a?.lock?'Svaret är låst':'Lås svaret'}</button><button class="alt" id="ff" ${S.fifty||a?.lock?'disabled':''}>${S.fifty?'50/50 är använd':'50/50 (en gång per kväll)'}</button>`:`<p class="msg" style="text-align:center">${a?'Svaret är inne!':'Ju snabbare, desto fler poäng'}</p>`));
+ const again=()=>{save();phoneDraw(w);setBar(where(S.live))};
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const z=where(S.live);if(z.n!==n||z.ph!=='ans')return;const c=+b.dataset.c;
+  R.ans[n]=mil?{c,all:!!R.all}:{c,v:Math.round((500+500*z.left/z.dur)/10)*10};again()});
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{R.all=b.dataset.s==='1';if(R.ans[n])R.ans[n].all=R.all;again()});
+ on('lk',()=>{R.ans[n].lock=1;again()});
+ on('ff',()=>{const wr=[0,1,2,3].filter(i=>i!==q.right).sort(()=>Math.random()-.5).slice(0,2);S.fifty={n,gone:wr};if(R.ans[n]&&wr.includes(R.ans[n].c))delete R.ans[n];again()});
+}
+
+/* ---- Vyer: storbild ---- */
+const MENU='<button class="link" data-menu>Huvudmeny</button>',STOP='<button class="link" data-stop>Avbryt spelet</button>';
+document.addEventListener('click',e=>{
+ if(S.role!=='h')return;
+ if(e.target.closest('[data-menu]')){save();setRole('');show('home');return}
+ const nw=e.target.closest('[data-now]');
+ if(nw){if(!nw.dataset.sure){nw.dataset.sure=1;nw.textContent='Tryck igen: alla behöver då en ny kod';return}begin(true);return}
+ const b=e.target.closest('[data-stop]');if(!b)return;
+ if(where(S.live).ph!=='wait'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tryck igen för att avbryta';return}
+ S.live=null;save();show('board');
+});
+const nm=p=>S.names[p]||'Spelare '+p;
+function ny(){const d=new Date();if(d.getMonth()!==11||d.getDate()!==31)return d.getMonth()===0&&d.getDate()===1?'Gott nytt år!':'';
+ const m=Math.ceil((new Date(d.getFullYear()+1,0,1)-d)/6e4);return`${Math.floor(m/60)} h ${m%60} min till ${d.getFullYear()+1}`}
+const rows=(d)=>{const ps=Array.from({length:PLAYERS},(_,i)=>i+1).sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)||a-b),mx=Math.max(1,...Object.values(S.scores));
+ return `<ol class="rows">${ps.map(p=>`<li><i style="width:${(S.scores[p]||0)/mx*100}%"></i><span class="n">${p}</span><input data-p="${p}" id="nm${p}" value="${esc(S.names[p]||'')}" placeholder="Skriv namn" maxlength="18" aria-label="Namn på spelare ${p}"><span class="s">${d!=null&&S.got[p]!==d?'<small>väntar</small> ':''}${fmt(S.scores[p]||0)}</span></li>`).join('')}</ol>`};
+const codeBox=note=>`<div><h2>Mata in poängkoder</h2><input id="sc" class="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE" aria-label="Poängkod"><p class="msg" id="scm" aria-live="polite">${esc(note)}</p></div>`;
+function wire(d,again){
+ app.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{S.names[i.dataset.p]=i.value;save()});
+ const sc=document.getElementById('sc');if(!sc)return;sc.focus({preventScroll:true});
+ sc.oninput=()=>{if(sc.value.trim().length<5)return;const x=readScore(sc.value);
+  if(!x){document.getElementById('scm').textContent='Koden stämmer inte. Kontrollera och skriv igen.';return}
+  S.scores[x.p]=x.score;S.got[x.p]=d;save();beep(880);again(`${nm(x.p)}: ${fmt(x.score)} poäng`)};
+}
+const LAST=ROUNDS.length-1;
+function begin(direct){ // direkt: närmaste tiotal sekunder, högst 6 sekunders väntan
+ sound();awake();S.scores={};S.got={};S.done=false;
+ S.live={start:Math.ceil((now()+(direct?-4:LEAD))/10)*10,direct:!!direct};save();show('hostgame');
+}
+function board(note=''){
+ const any=S.done;
+ app.innerHTML=`<div class="wrap host"><div class="top"><h1 style="font-size:clamp(30px,4vw,52px)">${any?'Slutställningen':'Nyårsquizet'}</h1><span class="nav"><span id="ny">${ny()}</span>${MENU}</span></div>
+ <div class="board">${rows(any?LAST:null)}
+ <div class="side">
+ ${any?codeBox(note)+'<button id="fin">Visa vinnarna</button>':''}
+ <div><button id="start" class="${any?'alt':''}" style="width:100%;font-size:22px;min-height:64px">${any?'Spela igen från början':'Starta spelet'}</button><button id="direct" class="alt" style="width:100%;margin-top:10px">Starta direkt utan väntetid</button><p style="margin-top:10px">${ROUNDS.map(r=>r.name).join(', ')}. Ungefär ${Math.round(LENGTH/60)} minuter, med ställning efter varje del.</p></div>
+ ${LINK?`<div><h2>Gå med</h2><div id="qr"></div><button class="link" id="cp">Kopiera länken</button></div>`:''}
+ <div><button class="link" id="rs">Nollställ allt</button><p style="font-size:14px;padding:0 8px">${VER}</p></div></div></div></div>`;
+ wire(LAST,board);drawQR(LINK);
+ let go=!any;on('start',()=>{if(!go){go=true;document.getElementById('start').textContent='Tryck igen: raderar poängen';return}
+  begin(false)});
+ let now2=!any;on('direct',()=>{if(!now2){now2=true;document.getElementById('direct').textContent='Tryck igen: raderar poängen';return}begin(true)});
+ on('cp',()=>navigator.clipboard.writeText(LINK).then(()=>{document.getElementById('cp').textContent='Länken är kopierad'},()=>{document.getElementById('cp').textContent=LINK}));
+ on('fin',()=>{sound();show('final')});
+ let sure=false;on('rs',()=>{if(!sure){sure=true;document.getElementById('rs').textContent='Tryck igen: raderar namn och poäng';return}S.names={};S.scores={};S.got={};S.done=false;save();board()});
+}
+function standings(w,note=''){
+ const d=w.s.d,n=Object.values(S.got).filter(x=>x===d).length;
+ app.innerHTML=`<div class="wrap host"><div class="top"><h1 style="font-size:clamp(26px,3.4vw,46px)">Ställningen efter del ${d+1}</h1><span class="nav">${STOP}${MENU}</span></div><div class="bar"><i id="tb"></i></div>
+ <div class="board">${rows(d)}<div class="side">${codeBox(note)}<div><h2>${n} av ${PLAYERS} koder inne</h2><p>Hinner ni inte alla koder gör det inget. Nästa kod innehåller hela poängen.</p></div>
+ <div><h2>Nästa: ${ROUNDS[d+1].name}</h2><div class="num" style="font-size:80px;color:var(--beer)" id="tn"></div></div></div></div></div>`;
+ wire(d,x=>{const z=where(S.live);if(z.s===w.s){standings(z,x);setBar(z)}});
+}
+let lastSec=-1;
+function hostGame(){
+ const w=where(S.live);
+ if(w.ph==='end'){S.done=true;S.live=null;save();show('board');return}
+ const k=w.ph+w.n;
+ if(k!==key){key=k;hostDraw(w);if(w.ph==='show')beep(660,.5);if(w.ph==='ans')beep(990,.25)}
+ setBar(w);
+ const s=Math.ceil(w.left);if(s!==lastSec){lastSec=s;if(s<=5&&w.s?.k!=='i'&&(w.ph==='ans'||w.ph==='wait'))beep(440)}
+}
+function hostDraw(w){
+ const out=h=>{app.innerHTML=`<div class="wrap host">${h}</div>`};
+ if(w.ph==='wait'){out(`<div class="top"><span class="tag">Nyårsquizet</span><span class="nav">${S.live.direct?'':'<button class="link" data-now>Starta direkt</button>'}${STOP}${MENU}</span></div>
+  <div class="mid"><h2 style="font-size:clamp(24px,3vw,42px)">Skanna med mobilen och välj ditt nummer</h2><div class="join"><div id="qr"></div><div class="num" style="font-size:clamp(70px,13vw,220px);letter-spacing:.06em;color:var(--beer)">${roomCode(S.live.start)}</div></div><h2 style="font-size:clamp(24px,3vw,42px)">Startar om <span id="tn"></span></h2><p>Har du redan spelet öppet? Skriv in de fyra siffrorna. Koden fungerar även när spelet har börjat.</p></div>`);
+  drawQR(LINK+'#r'+roomCode(S.live.start));return}
+ if(w.s.k==='s')return standings(w);
+ const s=w.s,r=s.d;
+ if(s.k==='i')return out(`<div class="top"><span class="tag">Del ${r+1} av ${ROUNDS.length}</span><span class="nav">${STOP}${MENU}</span></div><div class="mid"><h2 style="font-size:clamp(24px,3vw,42px)">Del ${r+1}</h2><h1 style="font-size:clamp(44px,8vw,120px)">${ROUNDS[r].name}</h1>${r===0?`<h2 style="font-size:clamp(24px,3vw,42px)">Kod på mobilen</h2><div class="num" style="font-size:clamp(70px,13vw,200px);letter-spacing:.06em;color:var(--beer)">${roomCode(S.live.start)}</div>`:''}</div>`);
+ const lab=s.k==='q'?'Snabbfråga':s.k==='m'?'Miljonfrågan':'Norrlandsdjup';
+ const head=`<div class="top"><span class="nav"><span class="tag">Del ${r+1}: ${lab}</span><span>Kod ${roomCode(S.live.start)}</span></span><span class="num" style="font-size:36px" id="tn"></span><span class="nav">${STOP}${MENU}</span></div><div class="bar"><i id="tb"></i></div>`;
+ if(s.k==='g'){const g=MINIS[r];
+  return out(head+`<div class="mid"><h1 style="font-size:clamp(40px,7vw,100px)">${w.ph==='ans'?'Häll!':w.ph==='show'?'Stopp!':g.name}</h1>${glass(w.ph==='read'?0:g.goals[0],w.ph==='read'?0:.06,g.goals[0])}<p style="font-size:clamp(18px,2vw,28px);max-width:40ch">${w.ph==='show'?'Resultatet står i mobilen. Nu kommer poängkoden.':g.how}</p></div>`)}
+ const q=quest(r,s.i),sh=w.ph==='show';
+ out(head+`<div class="mid"><h1 class="q">${q.text}</h1>${s.k==='m'?'<p style="font-size:clamp(17px,1.8vw,26px)">Spela säkert för +800, eller satsa allt: +1600 om du har rätt och −800 om du har fel</p>':''}</div>
+ <div class="opts" ${w.ph==='read'?'style="visibility:hidden"':''}>${q.opts.map((o,i)=>`<div class="opt o${i} ${sh&&i!==q.right?'dim':''} ${sh&&i===q.right?'sel':''}"><b>${'ABCD'[i]}</b>${o}</div>`).join('')}</div><p class="fact">${sh?q.fact:''}</p>`);
+}
+function final(){
+ const t=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]).slice(0,3),cell=(x,n)=>x?`<div><span class="num">${n}</span><br>${esc(nm(x[0]))}<br>${fmt(x[1])}</div>`:'';
+ app.innerHTML=`<section class="home">${scene()}<div class="in"><h1>${t[0]?esc(nm(t[0][0]))+' vinner!':'Inga poäng än'}</h1><p>${t[0]?'Gott nytt år till alla 12':'Mata in poängkoderna först'}</p></div>
+ <div class="in" style="padding-bottom:0;display:flex;justify-content:center"><div class="pod">${cell(t[1],2)}${cell(t[0],1)}${cell(t[2],3)}</div></div><div class="in"><button class="alt" id="back">Till ställningen</button> <button class="alt" data-menu>Huvudmeny</button></div></section>`;
+ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.5),i*160));
+ on('back',()=>show('board'));
+}
+
+/* ---- Motor ---- */
+const views={home,pick,lobby,practice,board,final};
+let drawn='';
+function loop(force){
+ if(view==='game')phoneGame();else if(view==='hostgame')hostGame();
+ else if(force&&views[view]){views[view]();scrollTo(0,0)}
+ else if(view==='board'){const e=document.getElementById('ny'),t=ny();if(e&&e.textContent!==t)e.textContent=t}
+}
+view=S.role==='h'?(S.live?'hostgame':'board'):S.role==='p'?(S.live?'game':S.p?'lobby':'pick'):'home';
+const viaLink=()=>{if(!hashCode()||S.role==='h'||(S.live&&where(S.live).ph!=='wait'))return false;
+ if(readRoom(hashCode()).err)return false;
+ if(S.role!=='p')setRole('p');if(S.p)return join(hashCode());show('pick');return true};
+if(!viaLink())loop(true);
+setInterval(loop,100);addEventListener('hashchange',viaLink);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.live)awake()});
+}
+</script>
+</body></html>
